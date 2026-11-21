@@ -1,0 +1,150 @@
+---
+title: 'Assignment 5: Proteomics'
+author: "(your name here)"
+date: "`r Sys.Date()`"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE,
+                      warning = FALSE,
+                      message = FALSE)
+
+library(ggplot2)
+library(tidyverse)
+library(cowplot)
+```
+
+# Assignment 5: Proteomics
+*90 total points*
+
+We are going to build a function that can identify peptides separated using anion-exchange chromatography, and quantified with mass spectrometry. You are trying to build an analytical workflow to quantify a specific peptide associated with osteoporosis (GKAHDGGR) from urine samples. Before we start our analysis, we want to conceptually build our workflow so we can understand our results. 
+
+Make sure to include the output of all your answers and evidence you would like to present for grading.
+
+## Section 1: Calculating pH equilibriums.
+
+For this section, we have to remember which amino acids are ionizable! Of the 20 common amino acids, 7 are considered ionizable, meaning they are charged at certain pHs. In all peptides, the N-terminus and C-terminus are also both ionizable, and need to be considered when calculating the total charge of the peptide. We consider all residues (and the C and N terminus) either acidic or basic, depending on if the they lose a proton to gain a negative charge (when pH \> pKa, acidic) or if they gain a proton to gain a positive charge (when pH \< pKa, basic). 
+
+The datafile "aminoacids.csv" contains information on the 20 common amino acids, their pKas (if relevant), their mass and their one-letter codes. 
+
+#### Question 1: Import the datafile "aminoacids.csv" as 'aa_info' which contains the pKa, whether the residue is considered acidic or basic, and the amino acid symbol (letter). From this table, create a new column called 'ion_type' that indicates if each amino acid (or terminus) is acidic or basic.  (4 points)
+
+```{r}
+aa_info <- read.csv("aminoacid.csv")
+aa_info$IonType <- dplyr::case_when(
+  aa_info$pKa < 5 ~ "Acidic",
+  aa_info$pKa > 8 ~ "Basic",
+  TRUE  ~ "Neutral"
+)
+aa_info
+```
+
+Just because we have a pH higher (or lower) than the pKa doesn't mean that all of our residues are charged! Remember that the relative fractions in the protonated form can be approximated by the Henderson-Hasselbach equations:
+
+$$\frac{[acid]}{[base]} = 10^{pKa - pH}$$
+
+$$\frac{[base]}{[acid]} = 10^{pH - pKa}$$
+
+We can represent the fraction of ionized residues as follows: 
+
+for acidic residue: $$ f = \frac{[acid]}{[acid + base]} $$
+for basic residue: $$ f = \frac{[base]}{[acid + base]} $$
+
+#### Question 2: Based on the above equation, derive a formula to estimate the net charge of both an acidic or basic residue based on the pKa and pH. Note: pKa and pH should appear as variables. Use the formula to calculate the charge for the C-terminus and the N-terminus of a peptide at a pH of 5.75.(4 points) (10 points)
+
+```{r}
+
+  
+```
+#### Question 3: Using the derived equation from above, calculate the net charge of a simple dipeptide, "YQ", at pH 8.00. (4 points)
+
+```{r}
+
+
+```
+#### Question 4: Automate the process from Q3. Write a function called 'charge' that leverages the table from Q1 to calculate the net charge of any peptide included as a string. (7 points)
+```{r}
+
+
+```
+
+### Question 5: Calculate the charge for our biomarker peptide "GKAHDGGR" at a pH of 7.35 (3 points)
+```{r}
+
+```
+
+## Section 2: Anion Exchange Chromatography
+In anion exchange chromatography (AEX), the stationary phase has a positive charge. The mobile phase controls the charge of the peptides through a changing pH. Every 5 minutes of the run, the pH quickly ramps down by one unit. The starting pH is 10.00. 
+
+### Question 6: estimate the elution time of the biomarker peptide "GKAHDGGR". For the purpose of this exercise, assume that if a peptide is (+) charged it elutes, and if it is (-) charged it is retained, no matter how close to neutral it is.(5 points)
+```{r}
+
+```
+
+
+### Question 7: Automate the process so that the pH where any peptide elutes is returned. Show that it works by applying it to GKAHDGGR. (7 points) 
+```{r}
+
+
+```
+
+### Question 8: How would you change your separation to increase the amount of time GKAHDGGR remains on the column? (2 points)
+
+Hold the pH > 9 for a longer period of time. 
+
+### Question 9: Generate a plot of charge vs pH for GKAHDGGR. You should have at last 100 points/pH, and the pH range should from 1-10. (6 points)
+```{r}
+
+
+
+```
+
+## Section 3: Mass spectrometry
+
+### Question 10: Calculate the mass of GKAHDGGR using the charge_info dataframe. Note that these are the masses for the indivual amino acids, and assumes that there is a full peptide bond formed between neighbouring amino acids in a dehydration reaction (5 points)
+
+```{r}
+
+
+```
+
+
+
+### Question 11: Automate the process from Q8. Write a function called 'mass' that leverages the table from Q1 to calculate the mass of any peptide included as a string. Show that it works by applying it to GKAHDGGR.  (7 points)
+
+```{r}
+
+```
+
+### Question 12: Electrospray ionization (ESI) adds a proton to basic groups in your molecules to add a + charge to the molecule. If a molecule has multiple basic groups, the molecule may be ionized multiple times. Hypothesize as to why it would or wouldn't happen in a given peptide.(3 points)
+
+Peptides may or may not contain multiple basic groups. Depending on the ionization conditions, the efficiency of ionization may result in partially ionized molecules. If basic components are close to each other, charge repulsion may prevent a second ionization.
+
+### Question 13: Calculate all the possible m/z for GKAHDGGR. Note: assume all acidic groups are protonated (have no charge). (5 points)
+```{r}
+
+```
+
+
+### Question 14: Automate the calculation for possible m/z for any list of peptides. Show that it works by applying it to GKAHDGGR. Note that the mass spectrometer resolution is 0.01 m/z. (7 points)
+```{r}
+
+```
+
+
+### Question 15: Assume you have the mixture of peptides given in the 'pep_mix' tibble below. Would the current separation and mass spectronometric technique be sufficient to quantify GKAHDGGR? Why or why not? Use evidence from elution time and mass to make your argument. Note that the mass spectrometer resolution is 0.01 m/z.  (15 points)
+
+```{r, echo = FALSE}
+pep_mix <- tibble(c("HSTIFENLANK", "HTFMGVVSLGSPSGEVSHPR", "HTLNQIDEVK", "IDVHLVPDR", "IRLENEIQTYR", "ITQVLHFTK", "IVSSAMEPDREYHFGQAVR", "KAEEEHLGILGPQLHADVGDK", "KCPLPGTAAFK", "KPVDEYKDCHLAQVPSHTVVAR", "KPVEEYANCHLAR", "KQTALVELVK", "KVPQVSTPTLVEVSR", "KYLYEIAR", "LDELRDEGK", "LKYENEVALR", "LQHLENELTHDIITK", "LSINTHPSQKPLSITVR", "LVHVEEPHTETVR", "LVNEVTEFAK", "LVRPEVDVMCTAFHDNEETFLK", "LVRPEVDVMCTAFHDNEETFLKK", "LYHSEAFTVNFGDTEEAKK", "MRPSTDTITVMVENSHGLR", "NECFLQHKDDNPNLPR", "PDYSVVLLLR", "PSLVEQVFLDK", "PVPGHVTVSICR", "QEPERNECFLQHK", "QEPERNECFLQHKDDNPNLPR", "QHIEAIDVR", "QNCELFEQLGEYK", "QSVEADINGLRR", "QEPERNECFLQHKDDNPNLPR", "QTALVELVK", "RHPDYSVVLLLR", "RPCFSALEVDETYVPK", "RYLYEIAR", "SLHTLFGDK", "SPAFTDLHLR", "SSNLIILEEHLK", "TFHADICTLSEK", "THLAPYSDELR", "THLPEVFLSK", "VDLSFSPSQSLPASHAHLR", "VFDEFKPLVEEPQNLIK", "VHTECCHGDLLECADDR", "VHTECCHGDLLECADDRADLAK", "VLANGHAPYSR", "VLGYVVEMQPK", "VPQVSTPTLVEVSR", "VQFELHYQEVK"))
+
+pep_mix <- rename(pep_mix, "pep_name" = `c(...)`)
+
+#Do not add your code to this chunk!
+```
+
+```{r}
+
+```
+
+

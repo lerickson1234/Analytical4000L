@@ -1,0 +1,23 @@
+﻿name,letter,pKa,mass
+Alanine,A,,71.03711381
+Arginine,R,12.48,156.1011111
+Asparagine,N,,114.0429275
+Aspartic acid,D,3.65,115.0269431
+Cysteine,C,8.18,103.0091845
+Glutamic acid,E,4.25,129.0425931
+Glutamine,Q,,128.0585775
+Glycine,G,,57.02146374
+Histidine,H,6,137.0589119
+Isoleucine,I,,113.084064
+Leucine,L,,113.084064
+Lysine,K,10.53,128.0949631
+Methionine,M,,131.0404846
+Phenylalanine,F,,147.0684139
+Proline,P,,97.05276388
+Serine,S,,87.03202844
+Threonine,T,,101.0476785
+Tryptophan,W,,186.079313
+Tyrosine,Y,10.07,163.0633286
+Valine,V,,99.06841395
+N-terminus,N_term,8.6,
+C-terminus,C_term,3.6,
